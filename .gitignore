@@ -37,9 +37,6 @@ Thumbs.db
 # Electron-specific files
 *.asar
 
-# Grid files
-*.grid 
-
 # Playwright cache
 browsers
 
