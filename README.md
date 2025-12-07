@@ -2,7 +2,17 @@
 
 ResearchGrid is an open-source agentic AI application designed to streamline online research by automating tedious workflows. It leverages the Llama 3.2 LLM and Playwright for browser automation to deliver structured search results into a spreadsheet, mimicking how a skilled human would perform the research task.
 
+<iframe width="560" height="315" src="https://www.youtube.com/embed/fwtTrSmRK34?si=ZkbyFrr80llCZE95" title="YouTube video player"frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
 [![AI Labels - Made by Humans with AI](https://ailabels.org/badges/AI%20Labels%20-%20Human%20and%20AI.svg "Made By Humans with AI")](https://ailabels.org)
+
+## Downloads
+- [macOS arm64](https://github.com/l4terna/researchgrid/releases/ResearchGrid-arm64.dmg)
+- [macOS x64](https://github.com/l4terna/researchgrid/releases/ResearchGrid-x64.dmg)
+- [Windows x64](https://github.com/l4terna/researchgrid/releases/ResearchGrid-Setup-x64.exe)
+- [Windows arm64](https://github.com/l4terna/researchgrid/releases/ResearchGrid-Setup-arm64.exe)
+- [Linux x64](https://github.com/l4terna/researchgrid/releases/researchgrid_amd64.deb)
+- [Linux arm64](https://github.com/l4terna/researchgrid/releases/researchgrid_arm64.deb)
 
 ## Features
 
