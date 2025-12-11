@@ -1,4 +1,4 @@
-import fs from "fs";
+import fs, { read } from "fs";
 import { searchGoogle } from "../searchProviders/searchGoogle";
 import logger from "../logger";
 import { GridFile } from "../gridFormat";
@@ -12,7 +12,7 @@ export async function runSearch(outputFile: string) {
     }
 
     logger.info(`Loading Grid file: ${outputFile}`);
-    const gridFile: GridFile = readGridFile(outputFile);
+    let gridFile: GridFile = readGridFile(outputFile);
 
     if (gridFile.searchEngine !== DEFAULT_SEARCH_ENGINE) {
         logger.error(`Unsupported search engine: ${gridFile.searchEngine}`);
@@ -26,15 +26,19 @@ export async function runSearch(outputFile: string) {
         const pageEstimate = Math.ceil(numResultsPerQuery / 10) + 2;
         logger.info(`Searching for query: "${query}", page count: ${pageEstimate}`);
         try {
-            const results = await searchGoogle(query, pageEstimate);
+            const results = await searchGoogle(query, pageEstimate, outputFile);
             logger.info(`Found ${results.length} results for query: "${query}"`);
+            gridFile = readGridFile(outputFile);
 
             const filteredResults = results.slice(0, numResultsPerQuery);
             logger.info(`Saving ${filteredResults.length} results for query: "${query}"`);
 
             gridFile.searchResults.push(...filteredResults);
-            writeGridFile(outputFile, gridFile); // Write each loop to save in case of an abort
-            gridFile.currentSearchQueryIndex++;
+            if ((gridFile.currentSearchQueryIndex !== undefined) && (gridFile.currentSearchQueryIndex !== null)) {
+                gridFile.currentSearchQueryIndex++;
+            }
+            
+            writeGridFile(outputFile, gridFile);
         } catch (error) {
             logger.error(`Failed to search query "${query}": ${error}`);
         }

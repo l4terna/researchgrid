@@ -46,7 +46,7 @@
     </style>
 </head>
 <body>
-    <h1>Run search</h1>
+    <h1 id="title">Run search</h1>
     <p id="subtitle">Griding the web for you...</p>
     
     <div id="search-results">
@@ -62,6 +62,7 @@
         let gridFile = null;
         let isSearching = false;
 
+        const title = document.getElementById('title');
         const subtitle = document.getElementById('subtitle');
         const searchResults = document.getElementById('search-results');
         const nextButton = document.getElementById('next');
@@ -71,14 +72,26 @@
         async function showSearchResults() {
             gridFile = await window.electronAPI.getGridFile();
 
-            if (!gridFile || !gridFile.searchResults) {
+            if (!gridFile) {
+                return;
+            }
+
+            if (gridFile.statusMessage) {
+                subtitle.innerText = gridFile.statusMessage;
+            }
+
+            if (!gridFile.searchResults) {
                 return;
             }
 
             const numSearchReults  = gridFile.searchResults.length;
             const searchResultNoun = (numSearchReults === 1) ? 'result' : 'results';
-
-            subtitle.innerText = `Running query ${gridFile.currentSearchQueryIndex + 1} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far...`;
+            if (gridFile.statusMessage) {
+                title.innerText = `On query ${gridFile.currentSearchQueryIndex + 1} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far.`;
+            }
+            else {
+                subtitle.innerText = `On query ${gridFile.currentSearchQueryIndex + 1} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far.`;
+            }
 
             searchResults.innerHTML = '';
             gridFile.searchResults.forEach((result, index) => {
@@ -102,6 +115,9 @@
             else {
                 if (gridFile.searchResults.length) {
                     subtitle.innerText = `You have ${gridFile.searchResults.length} search results.`;
+                }
+                else if (gridFile.statusMessage) {
+                    subtitle.innerText = gridFile.statusMessage;
                 }
                 else {
                     subtitle.innerText = 'Press the Search button to start.';
