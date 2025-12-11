@@ -143,7 +143,14 @@
             }
         });
 
+        async function loadAppVersion() {
+            const appVersion = await window.electronAPI.getAppVersion();
+            document.title = `${document.title} v${appVersion}`;
+        }
+
         document.addEventListener('DOMContentLoaded', async () => {
+            await loadAppVersion();
+            
             gridFile = await window.electronAPI.getGridFile();
             if (gridFile && gridFile.searchQueries && gridFile.searchQueries.length) {
                 searchQueries.value = gridFile.searchQueries.join("\n");
