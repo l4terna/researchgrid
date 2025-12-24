@@ -1,19 +1,24 @@
-import { chromium, Browser, Page } from 'playwright';
+import { chromium, Browser, Page, LaunchOptions } from 'playwright';
 import logger from '../logger';
 import { SearchResult } from "../gridFormat";
 import { determineHeadlessShellPath } from '../determineHeadlessShellPath';
 import { stealthifyPlaywright } from '../stealthifyPlaywright';
 import { readGridFile, writeGridFile } from '../gridFileUtils';
 
-const SHOW_BROWSER = false;
+const SHOW_BROWSER = true;
 
 export async function searchGoogle(query: string, maxPages: number = 1, outputFilePath: string): Promise<SearchResult[]> {
     logger.info("Launching browser...");
-    const executablePath = determineHeadlessShellPath();
+    let executablePath = null;
+
+    // If the browser is to be shown, the headless shell path cannot be used.
+    if (!SHOW_BROWSER) {
+        executablePath = determineHeadlessShellPath();
+    }
 
     const gridFile = readGridFile(outputFilePath);
 
-    if (!executablePath) {
+    if (!SHOW_BROWSER && !executablePath) {
         logger.error('Failed to find headless shell path.');
         gridFile.statusMessage = 'Failed to find path to Chromium. Please make sure Chromium is installed correctly via Playwright.';
         writeGridFile(outputFilePath, gridFile);
@@ -21,10 +26,15 @@ export async function searchGoogle(query: string, maxPages: number = 1, outputFi
     }
 
     try {
-        const browser: Browser = await chromium.launch({
+        const options : LaunchOptions = {
             headless: !SHOW_BROWSER,
-            executablePath,
-        });
+        };
+
+        if (!SHOW_BROWSER && executablePath) {
+            options.executablePath = executablePath;
+        }
+
+        const browser: Browser = await chromium.launch(options);
 
         logger.info("Creating browser context...");
         gridFile.statusMessage = 'Starting browser...';
@@ -39,7 +49,7 @@ export async function searchGoogle(query: string, maxPages: number = 1, outputFi
         logger.info("Navigating to Google...");
         gridFile.statusMessage = 'Navigating to Google...';
         writeGridFile(outputFilePath, gridFile);
-        await page.goto('https://www.google.com', { waitUntil: 'domcontentloaded' });
+        await page.goto('https://www.google.com?gl=us&hl=en&cr=countryUS', { waitUntil: 'domcontentloaded' });
 
         logger.info("Checking for cookie consent prompt...");
         gridFile.statusMessage = 'Checking for cookie consent prompt...';
