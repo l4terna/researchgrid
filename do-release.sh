@@ -69,6 +69,7 @@ create_github_release() {
 Download links for all architectures:
 
 - [macOS arm64](https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-${APP_VERSION}-arm64.dmg)
+- [macOS x64](https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-${APP_VERSION}-x64.dmg)
 - [Windows x64](https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-Setup-x64.exe)
 - [Windows arm64](https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-Setup-arm64.exe)
 - [Linux x64](https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/researchgrid_${APP_VERSION}_amd64.deb)
@@ -124,6 +125,7 @@ update_index_html() {
 
     echo "Updating download links in index.html..."
     sed -i '' -e "s#https://github.com/l4terna/researchgrid/releases/.*/ResearchGrid-[0-9.]*-arm64.dmg#https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-${APP_VERSION}-arm64.dmg#g" index.html
+    sed -i '' -e "s#https://github.com/l4terna/researchgrid/releases/.*/ResearchGrid-[0-9.]*-x64.dmg#https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-${APP_VERSION}-x64.dmg#g" index.html
     sed -i '' -e "s#https://github.com/l4terna/researchgrid/releases/.*/ResearchGrid-Setup-x64.exe#https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-Setup-x64.exe#g" index.html
     sed -i '' -e "s#https://github.com/l4terna/researchgrid/releases/.*/ResearchGrid-Setup-arm64.exe#https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/ResearchGrid-Setup-arm64.exe#g" index.html
     sed -i '' -e "s#https://github.com/l4terna/researchgrid/releases/.*/researchgrid_[0-9.]*_amd64.deb#https://github.com/l4terna/researchgrid/releases/${APP_VERSION}/researchgrid_${APP_VERSION}_amd64.deb#g" index.html
@@ -146,9 +148,14 @@ update_index_html() {
 }
 
 cleanup
-build_upload_check "npm run build-mac" \
-    "release/ResearchGrid-${APP_VERSION}-arm64.dmg" \
+build_upload_check "npm run build-mac-arm64" \
+   "release/ResearchGrid-${APP_VERSION}-arm64.dmg" \
     "$S3_RELEASE_FOLDER/${APP_VERSION}/ResearchGrid-${APP_VERSION}-arm64.dmg"
+
+cleanup
+build_upload_check "npm run build-mac-x64" \
+    "release/ResearchGrid-${APP_VERSION}-x64.dmg" \
+    "$S3_RELEASE_FOLDER/${APP_VERSION}/ResearchGrid-${APP_VERSION}-x64.dmg"
 
 cleanup
 build_upload_check "npm run build-win-x64" \
