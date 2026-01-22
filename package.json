@@ -57,6 +57,7 @@
     "appId": "com.l4terna.researchgrid",
     "mac": {
       "category": "public.app-category.productivity",
+      "executableName": "researchgrid",
       "target": "dmg",
       "icon": "icons/mac/icon.icns",
       "extendInfo": {
