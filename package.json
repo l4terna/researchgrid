@@ -2,7 +2,7 @@
   "name": "researchgrid",
   "productName": "ResearchGrid",
   "homepage": "https://github.com/l4terna/researchgrid",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Grid the web for whatever you're looking for",
   "main": "dist/main.js",
   "scripts": {
