@@ -287,7 +287,13 @@
             }
         }
 
+        async function loadAppVersion() {
+            const appVersion = await window.electronAPI.getAppVersion();
+            document.title = `${document.title} v${appVersion}`;
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
+            await loadAppVersion();
             gridFile = await window.electronAPI.getGridFile();
 
             if (gridFile.rows && gridFile.columns) {
