@@ -145,27 +145,29 @@ export async function searchGoogle(query: string, maxPages: number = 1, outputFi
                 break;
             }
 
+            const nextPage = Math.min(i + 2, maxPages);
+
             const delay = Math.floor(Math.random() * (5000 - 2000 + 1)) + 2000;
-            logger.info(`Waiting ${delay} ms before navigating to page ${i + 2}...`);
-            gridFile.statusMessage = `Waiting ${delay} ms before navigating to page ${i + 2}...`;
+            logger.info(`Waiting ${delay} ms before navigating to page ${nextPage}...`);
+            gridFile.statusMessage = `Waiting ${delay} ms before navigating to page ${nextPage}...`;
             writeGridFile(outputFilePath, gridFile);
             await new Promise(resolve => setTimeout(resolve, delay));
 
             logger.info("Navigating to next page...");
-            gridFile.statusMessage = `Navigating to page ${i + 2}...`;
+            gridFile.statusMessage = `Navigating to page ${nextPage}...`;
             writeGridFile(outputFilePath, gridFile);
             await nextPageButton.click();
             logger.info("Waiting for next page to load...");
-            gridFile.statusMessage = `Waiting for page ${i + 2} to load...`;
+            gridFile.statusMessage = `Waiting for page ${nextPage} to load...`;
             writeGridFile(outputFilePath, gridFile);
             try {
                 await page.waitForSelector('#search', { timeout: 5000 });
                 logger.info("Next page loaded.");
-                gridFile.statusMessage = `Page ${i + 2} loaded.`;
+                gridFile.statusMessage = `Page ${nextPage} loaded.`;
                 writeGridFile(outputFilePath, gridFile);
             } catch (e) {
                 logger.error("Next page did not load within the timeout.");
-                gridFile.statusMessage = `Page ${i + 2} did not load within the timeout period.`;
+                gridFile.statusMessage = `Page ${nextPage} did not load within the timeout period.`;
                 writeGridFile(outputFilePath, gridFile);
                 break;
             }

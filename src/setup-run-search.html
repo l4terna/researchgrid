@@ -86,11 +86,12 @@
 
             const numSearchReults  = gridFile.searchResults.length;
             const searchResultNoun = (numSearchReults === 1) ? 'result' : 'results';
+            const currentSearchNumber = Math.min(gridFile.currentSearchQueryIndex + 1, gridFile.searchQueries.length);
             if (gridFile.statusMessage) {
-                title.innerText = `On query ${gridFile.currentSearchQueryIndex + 1} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far.`;
+                title.innerText = `On query ${currentSearchNumber} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far.`;
             }
             else {
-                subtitle.innerText = `On query ${gridFile.currentSearchQueryIndex + 1} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far.`;
+                subtitle.innerText = `On query ${currentSearchNumber} of ${gridFile.searchQueries.length}. Received ${numSearchReults} ${searchResultNoun} so far.`;
             }
 
             searchResults.innerHTML = '';
