@@ -29,7 +29,10 @@ export async function generateQueries(outputFile: string) {
             );
 
             const messages = createMessages(systemPrompt, gridFile.objective);
-            const response = await runLlm(gridFile.model, messages, format);
+            const response = await runLlm(
+                gridFile.model, messages, format,
+                gridFile.ollamaUrl || undefined,
+                gridFile.ollamaPort?.toString() || undefined);
 
             if (!response) {
                 logger.error("No response from the LLM.");
