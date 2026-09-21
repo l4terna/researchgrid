@@ -1,11 +1,9 @@
 import { chromium, Browser, Page, LaunchOptions } from 'playwright';
 import logger from '../logger';
 import { SearchResult } from "../gridFormat";
-import { determineHeadlessShellPath } from '../determineHeadlessShellPath';
+import { determineBrowserPath } from '../determineBrowserPath';
 import { stealthifyPlaywright } from '../stealthifyPlaywright';
 import { readGridFile, writeGridFile } from '../gridFileUtils';
-
-const SHOW_BROWSER = false;
 
 function extractBareUrl(duckDuckGoUrl: string): string {
     if (duckDuckGoUrl.substring(0, 2) === '//') {
@@ -28,32 +26,29 @@ export async function searchDuckDuckGo(query: string, numResultsPerQuery: number
     logger.info("Launching browser...");
     let executablePath = null;
 
-    // If the browser is to be shown, the headless shell path cannot be used.
-    if (!SHOW_BROWSER) {
-        executablePath = determineHeadlessShellPath();
-    }
+    executablePath = determineBrowserPath();
 
     const gridFile = readGridFile(outputFilePath);
 
-    if (!SHOW_BROWSER && !executablePath) {
-        logger.error('Failed to find headless shell path.');
-        gridFile.statusMessage = 'Failed to find path to Chromium. Please make sure Chromium is installed correctly via Playwright.';
+    if (!executablePath) {
+        logger.error('Failed to find Chrome path.');
+        gridFile.statusMessage = 'Failed to find path to Chrome. Please make sure Chrome is installed correctly via Playwright.';
         writeGridFile(outputFilePath, gridFile);
         return [];
     }
 
     try {
-        const options : LaunchOptions = {
-            headless: !SHOW_BROWSER,
+        const options: LaunchOptions = {
+            headless: false,
         };
 
-        if (!SHOW_BROWSER && executablePath) {
+        if (executablePath) {
             options.executablePath = executablePath;
         }
 
         const delay = Math.floor(Math.random() * (5000 - 2000 + 1)) + 2000;
-        logger.info(`Waiting ${delay} ms before launching Chromium...`);
-        gridFile.statusMessage = `Waiting ${delay} ms before launching Chromium...`;
+        logger.info(`Waiting ${delay} ms before launching Chrome...`);
+        gridFile.statusMessage = `Waiting ${delay} ms before launching Chrome...`;
         writeGridFile(outputFilePath, gridFile);
         await new Promise(resolve => setTimeout(resolve, delay));        
 
@@ -69,10 +64,27 @@ export async function searchDuckDuckGo(query: string, numResultsPerQuery: number
         writeGridFile(outputFilePath, gridFile);
         const page: Page = await context.newPage();
 
+        // ALGORITHM:
+        // 1. Navigate to https://html.duckduckgo.com/html/
+        // 2. Locate the search input and type the query
+        // 3. Locate the search button and click it
         logger.info("Navigating to DuckDuckGo...");
         gridFile.statusMessage = 'Navigating to DuckDuckGo...';
         writeGridFile(outputFilePath, gridFile);
-        await page.goto(`https://duckduckgo.com/html?q=${query}`, { waitUntil: 'domcontentloaded' });
+        await page.goto(`https://html.duckduckgo.com/html/`, { waitUntil: 'domcontentloaded' });
+
+        // Locate the search input field and type the query
+        const searchInputSelector = 'input[name="q"]#search_form_input_homepage.search__input';
+        await page.waitForSelector(searchInputSelector, { timeout: 5000 });
+        await page.fill(searchInputSelector, query);
+
+        // Locate the search button and click it
+        const searchButtonSelector = 'input[name="b"]#search_button_homepage.search__button.search__button--html';
+        await page.waitForSelector(searchButtonSelector, { timeout: 5000 });
+        await Promise.all([
+            page.click(searchButtonSelector),
+            page.waitForNavigation({ waitUntil: 'domcontentloaded' })
+        ]);
 
         try {
             await page.waitForSelector('.results', { timeout: 5000 });
@@ -186,7 +198,7 @@ export async function searchDuckDuckGo(query: string, numResultsPerQuery: number
         return results;
     }
     catch (e) {
-        gridFile.statusMessage = `Failed to launch Chromium. Please make sure Chromium is installed correctly via Playwright.`;
+        gridFile.statusMessage = `Failed to launch Chrome. Please make sure Chrome is installed correctly via Playwright.`;
         writeGridFile(outputFilePath, gridFile);
         return [];
     }
