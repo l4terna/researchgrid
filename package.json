@@ -2,8 +2,8 @@
   "name": "researchgrid",
   "productName": "ResearchGrid",
   "homepage": "https://github.com/l4terna/researchgrid",
-  "version": "1.2.0",
-  "description": "Grid the web for whatever you're looking for",
+  "version": "1.3.0",
+  "description": "Self-hosted agentic web research that lands in your spreadsheet",
   "main": "dist/main.js",
   "scripts": {
     "start": "tsc && npm run copy-static-files && electron .",
