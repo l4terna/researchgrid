@@ -60,5 +60,8 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 ## Contributing
 Issues and pull requests are welcome. For anything you'd like to see prioritized, open an issue first so it can be discussed before implementation.
 
+## Community
+Thanks to the [LINUX DO](https://linux.do) open-source community for feedback and support. If ResearchGrid is useful to you, a star on GitHub helps others find it.
+
 ## Notes
 LLMs are not perfect — expect to make small corrections to extracted values now and then. The point is all the manual searching you no longer have to do.
